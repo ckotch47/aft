@@ -1,0 +1,11 @@
+# IDEA IDE files
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Clean up unwanted OS-generated files
+.DS_Store
+Thumbs.db
+.AppleDouble
+.LaunchServices.plist

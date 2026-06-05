@@ -1,3 +1,8 @@
+---
+name: qa-checklist
+description: "Сформировать QA checklist по задаче строго по коммитам, diff и подтвержденному контексту."
+---
+
 # QA Quick Invoke Protocol
 
 ## Короткий запуск
