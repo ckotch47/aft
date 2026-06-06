@@ -245,6 +245,74 @@ curl -X GET 'https://api.tracker.yandex.net/v3/myself' \
 - MCP path: `/v1/mcp`
 - auth: `Authorization: Bearer <raw_token>`
 
+Для QA skill внешний контекст задачи ожидается именно из `TrackerMCP`.
+
+Это зафиксировано явно, а не через авто-поиск "подходящего MCP", по двум причинам:
+
+- чтобы skill не угадывал источник контекста по похожим именам или инструментам;
+- чтобы поведение было стабильным: либо доступен `TrackerMCP`, либо внешний контекст помечается как не полученный.
+
+Если `TrackerMCP` в локальной среде отсутствует, skill не должен переключаться на случайный другой MCP-источник.
+
+## Где хранить tester token локально
+
+Принцип:
+
+- tester token не хранится в репозитории;
+- tester token не хранится в `server/.env`;
+- в серверной части хранится только `token_hash` в `tokens.yaml`;
+- raw token хранится локально на машине тестера.
+
+Текущий рекомендуемый вариант для локальной работы с Codex:
+
+1. Добавить token в `~/.zshrc`:
+
+```bash
+export TRACKERMCP_BEARER_TOKEN='...'
+```
+
+2. Применить изменения:
+
+```bash
+source ~/.zshrc
+```
+
+3. Проверить, что переменная доступна:
+
+```bash
+echo $TRACKERMCP_BEARER_TOKEN
+```
+
+Дальше локальная конфигурация MCP-клиента должна использовать эту переменную для заголовка:
+
+```text
+Authorization: Bearer $TRACKERMCP_BEARER_TOKEN
+```
+
+### Схема для `~/.codex/config.json`
+
+Смысл такой:
+
+- endpoint хранится в конфиге Codex;
+- путь до MCP фиксируется как `/v1/mcp`;
+- tester token берется из локальной env-переменной `TRACKERMCP_BEARER_TOKEN`;
+- сам секрет не дублируется в репозитории.
+
+Ожидаемая схема конфигурации:
+
+```text
+server url: http://127.0.0.1:8123/v1/mcp
+authorization header: Bearer $TRACKERMCP_BEARER_TOKEN
+```
+
+Если в локальной конфигурации Codex используется JSON-описание MCP-сервера, то в нем нужно сохранить именно ссылку на env-переменную, а не raw token в открытом виде.
+
+Важно:
+
+- в `~/.zshrc` хранится только tester token для доступа к `TrackerMCP`;
+- backend credentials Yandex Tracker (`YANDEX_TRACKER_ACCESS_TOKEN`, `CLIENT_SECRET`) там хранить не нужно;
+- при ротации tester token нужно обновить значение переменной и перезапустить клиентскую среду.
+
 ## Типовые проблемы
 
 ### `401 Missing or invalid Authorization header`
