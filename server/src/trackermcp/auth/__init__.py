@@ -1,0 +1,2 @@
+"""Auth layer for TrackerMCP."""
+

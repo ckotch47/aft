@@ -1,0 +1,6 @@
+.env
+tokens.yaml
+.venv/
+__pycache__/
+*.pyc
+*.egg-info

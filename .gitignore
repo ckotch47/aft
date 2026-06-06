@@ -9,3 +9,7 @@
 Thumbs.db
 .AppleDouble
 .LaunchServices.plist
+
+# Local server secrets
+server/.env
+server/tokens.yaml

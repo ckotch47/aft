@@ -1,0 +1,28 @@
+services:
+  trackermcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: trackermcp
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      TRACKERMCP_HOST: 0.0.0.0
+      TRACKERMCP_PORT: 8123
+    volumes:
+      - ./tokens.yaml:/app/tokens.yaml:ro
+    networks:
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.routers.trackermcp.rule=Host(`${DOMAIN_EXT}`) && PathPrefix(`/v1/mcp`)"
+      - "traefik.http.routers.trackermcp.entrypoints=websecure"
+      - "traefik.http.routers.trackermcp.tls.certresolver=myresolver"
+      - "traefik.http.routers.trackermcp.priority=100"
+      - "traefik.http.services.trackermcp.loadbalancer.server.port=8123"
+
+networks:
+  proxy:
+    external: true

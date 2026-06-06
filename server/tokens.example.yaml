@@ -1,0 +1,13 @@
+tokens:
+  - id: tester-main
+    name: Основной QA токен
+    owner: blant
+    token_hash: sha256:replace_me
+    scopes:
+      - tracker:issue:read
+      - tracker:comments:read
+      - tracker:links:read
+      - tracker:search:read
+    enabled: true
+    expires_at: null
+
